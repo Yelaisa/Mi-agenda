@@ -55,6 +55,7 @@ const UI = (() => {
     } else {
       modalTitle.textContent = 'Nuevo evento';
       btnDelete.setAttribute('hidden', '');
+      document.getElementById('fieldId').value = '';
 
       if (defaultDate) document.getElementById('fieldDate').value  = defaultDate;
       if (defaultTime) document.getElementById('fieldStart').value = defaultTime;
