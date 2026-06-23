@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Agenda ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/calendar.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="sidebar__brand">
+      <span class="sidebar__logo" aria-hidden="true">✨</span>
+      <span class="sidebar__title">Mi Agenda</span>
+    </div>
+
+    <ul class="sidebar__nav" role="list">
+      <li><button class="nav-btn active" data-view="month" aria-pressed="true">
+        <span class="nav-btn__icon" aria-hidden="true">📅</span> Mensual
+      </button></li>
+      <li><button class="nav-btn" data-view="week" aria-pressed="false">
+        <span class="nav-btn__icon" aria-hidden="true">📆</span> Semanal
+      </button></li>
+      <li><button class="nav-btn" data-view="day" aria-pressed="false">
+        <span class="nav-btn__icon" aria-hidden="true">🗓️</span> Diario
+      </button></li>
+    </ul>
+
+    <div class="sidebar__mini-calendar" id="miniCalendar" aria-label="Mini calendario"></div>
+    <div class="sidebar__stats" id="statsPanel" aria-label="Resumen de eventos"></div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Header del calendario -->
+    <header class="cal-header" role="banner">
+      <div class="cal-header__left">
+        <button class="btn btn--icon" id="btnToday">Hoy</button>
+        <button class="btn btn--icon btn--circle" id="btnPrev" aria-label="Periodo anterior">‹</button>
+        <button class="btn btn--icon btn--circle" id="btnNext" aria-label="Periodo siguiente">›</button>
+      </div>
+
+      <h1 class="cal-header__title" id="calTitle" aria-live="polite"></h1>
+
+      <div class="cal-header__right">
+        <div class="search-box" role="search">
+          <span class="search-box__icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            class="search-box__input"
+            id="searchInput"
+            placeholder="Buscar eventos…"
+            aria-label="Buscar eventos"
+            autocomplete="off"
+          />
+        </div>
+        <button class="btn btn--primary" id="btnAddEvent" aria-label="Crear nuevo evento">
+          + Nuevo evento
+        </button>
+      </div>
+    </header>
+
+    <!-- Área de la vista del calendario -->
+    <section class="cal-view" id="calView" aria-label="Vista del calendario"></section>
+
+    <!-- Panel lateral de detalle del día -->
+    <aside class="day-detail" id="dayDetail" hidden aria-label="Detalle del día">
+      <button class="day-detail__close" id="btnCloseDetail" aria-label="Cerrar panel">×</button>
+      <h2 class="day-detail__title" id="dayDetailTitle"></h2>
+      <ul class="day-detail__list" id="dayDetailList" role="list"></ul>
+      <button class="btn btn--primary day-detail__add" id="btnAddFromDetail">+ Agregar evento</button>
+    </aside>
+
+  </main>
+
+  <!-- ===== MODAL CRUD ===== -->
+  <div
+    class="modal-overlay"
+    id="modalOverlay"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal">
+      <header class="modal__header">
+        <h2 class="modal__title" id="modalTitle">Nuevo evento</h2>
+        <button class="modal__close" id="modalClose" aria-label="Cerrar modal">×</button>
+      </header>
+
+      <form class="modal__form" id="eventForm" novalidate>
+        <input type="hidden" id="fieldId" />
+
+        <div class="form-row">
+          <div class="form-group form-group--full">
+            <label class="form-label" for="fieldTitle">Título *</label>
+            <input
+              class="form-input"
+              type="text"
+              id="fieldTitle"
+              required
+              maxlength="100"
+              placeholder="Nombre del evento"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fieldType">Tipo</label>
+            <select class="form-select" id="fieldType">
+              <option value="tarea">📋 Tarea</option>
+              <option value="clase">📚 Clase</option>
+              <option value="cita">🏥 Cita</option>
+              <option value="reunion">👥 Reunión</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fieldStatus">Estado</label>
+            <select class="form-select" id="fieldStatus">
+              <option value="pendiente">⏳ Pendiente</option>
+              <option value="en-progreso">🔄 En Progreso</option>
+              <option value="completado">✅ Completado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fieldDate">Fecha *</label>
+            <input class="form-input" type="date" id="fieldDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fieldStart">Hora inicio</label>
+            <input class="form-input" type="time" id="fieldStart" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fieldEnd">Hora fin</label>
+            <input class="form-input" type="time" id="fieldEnd" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group--full">
+            <label class="form-label" for="fieldDesc">Descripción</label>
+            <textarea
+              class="form-textarea"
+              id="fieldDesc"
+              rows="3"
+              maxlength="500"
+              placeholder="Detalles adicionales…"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fieldReminder">Recordatorio</label>
+            <select class="form-select" id="fieldReminder">
+              <option value="0">Sin recordatorio</option>
+              <option value="5">5 minutos antes</option>
+              <option value="10">10 minutos antes</option>
+              <option value="15">15 minutos antes</option>
+              <option value="30">30 minutos antes</option>
+              <option value="60">1 hora antes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" id="btnDeleteEvent" hidden>
+            🗑 Eliminar
+          </button>
+          <button type="button" class="btn btn--secondary" id="btnCancelEvent">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOASTS ===== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ===== SCRIPTS (orden de dependencias) ===== -->
+  <script src="js/storage.js"></script>
+  <script src="js/taskManager.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
